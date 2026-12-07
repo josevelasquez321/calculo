@@ -26,16 +26,16 @@
   .pregunta b { color: var(--tinta); }
   .grid { display: grid; grid-template-columns: 300px 1fr; gap: 20px; align-items: start; }
   @media (max-width: 900px) { .grid { grid-template-columns: 1fr; } }
-  .panel { background: var(--sup); border: 1px solid var(--linea); border-radius: 8px; padding: 16px; }
+  .panel { background: var(--sup); border: 1px solid var(--linea); border-radius: 8px; padding: 16px; margin-bottom: 16px; }
   .panel h3 { margin: 0 0 12px; font-size: 15px; }
   .ctrl { margin-bottom: 14px; }
   .ctrl label { display: flex; justify-content: space-between; font-size: 13px; color: var(--tinta2); margin-bottom: 4px; }
   .ctrl label b { color: var(--tinta); font-size: 14px; }
   input[type=range] { width: 100%; accent-color: var(--rojo); }
-  select { width: 100%; padding: 6px; font: inherit; font-size: 14px; }
   .check { display: flex; gap: 8px; align-items: center; font-size: 14px; margin-bottom: 12px; }
   .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 16px; }
   .kpi { background: var(--sup); border: 1px solid var(--linea); border-radius: 8px; padding: 12px 14px; }
+  .kpi.dest { border-color: var(--rojo); }
   .kpi .v { font-size: 24px; font-weight: bold; }
   .kpi .v small { font-size: 14px; font-weight: normal; color: var(--tinta2); }
   .kpi .l { font-size: 12px; color: var(--tinta2); margin-top: 2px; }
@@ -44,19 +44,18 @@
   .graf canvas { width: 100%; height: 260px; display: block; }
   .dos { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
   @media (max-width: 900px) { .dos { grid-template-columns: 1fr; } }
-  .ec { background: #fbfbfa; border-left: 4px solid var(--rojo); padding: 10px 14px; margin: 8px 0 0; font-family: "Cambria Math", "Times New Roman", serif; font-size: 16px; line-height: 1.7; }
+  .ec { background: #fbfbfa; border-left: 4px solid var(--rojo); padding: 10px 14px; margin: 8px 0 0; font-family: "Cambria Math", "Times New Roman", serif; font-size: 16px; line-height: 1.8; }
   .ec .n { color: var(--rojo-osc); font-weight: bold; }
-  .nota { font-size: 12px; color: var(--tinta3); margin-top: 8px; }
+  .ec .paso { color: var(--tinta2); font-family: Arial, sans-serif; font-size: 13px; }
+  .params { font-size: 13px; color: var(--tinta2); line-height: 1.5; margin: 0; padding-left: 18px; }
+  .params li { margin-bottom: 6px; }
+  .params b { color: var(--tinta); }
   .btn { background: var(--rojo); color: #fff; border: 0; border-radius: 6px; padding: 10px 16px; font: inherit; font-weight: bold; cursor: pointer; }
   .btn:hover { background: var(--rojo-osc); }
   .btn.sec { background: var(--gris-osc); }
   #pista { width: 100%; height: 190px; display: block; }
   .vivo { display: flex; gap: 18px; flex-wrap: wrap; font-size: 14px; margin: 8px 0; color: var(--tinta2); }
   .vivo b { color: var(--tinta); font-size: 16px; }
-  table { border-collapse: collapse; width: 100%; font-size: 13px; }
-  th { background: var(--gris-osc); color: #fff; text-align: left; padding: 6px 8px; }
-  td { border-bottom: 1px solid var(--linea); padding: 6px 8px; }
-  td.num, th.num { text-align: right; }
   .tip { position: fixed; pointer-events: none; background: #fff; border: 1px solid var(--linea); box-shadow: 0 2px 8px rgba(0,0,0,.12); border-radius: 6px; padding: 6px 10px; font-size: 12px; display: none; z-index: 10; }
   .tip .sw { display: inline-block; width: 10px; height: 3px; margin-right: 6px; vertical-align: middle; }
 </style>
@@ -70,31 +69,38 @@
   <button data-t="t2">2 · Masa y carga</button>
   <button data-t="t3">3 · Energía y temperatura</button>
   <button data-t="t4">4 · Presión hidráulica</button>
+  <button data-t="t5">5 · Optimización</button>
 </nav></div>
 
 <main>
-<!-- ============ TAB 1 ============ -->
 <section class="tab on" id="t1">
-  <p class="pregunta"><b>¿Cómo afectan la velocidad y la aceleración al frenado?</b> x(t) es la posición; su derivada es la velocidad y la segunda derivada es la aceleración.</p>
+  <p class="pregunta"><b>¿Cómo afectan la velocidad y la aceleración al frenado?</b> x(t) es la posición; su primera derivada es la velocidad y la segunda derivada es la aceleración.</p>
   <div class="grid">
-    <div class="panel">
-      <h3>Parámetros</h3>
-      <div class="ctrl"><label>Velocidad inicial <b id="o1v">100 km/h</b></label><input id="i1v" type="range" min="20" max="140" step="5" value="100"></div>
-      <div class="ctrl"><label>Deceleración de frenado <b id="o1a">6,0 m/s²</b></label><input id="i1a" type="range" min="3" max="9" step="0.1" value="6"></div>
-      <div class="ctrl"><label>Tiempo de reacción <b id="o1r">1,0 s</b></label><input id="i1r" type="range" min="0.5" max="2.5" step="0.1" value="1"></div>
-      <div class="ctrl"><label>Masa del vehículo <b id="o1m">1.103 kg</b></label><input id="i1m" type="range" min="900" max="1600" step="1" value="1103"></div>
-      <div class="check"><input id="i1aire" type="checkbox"><label for="i1aire">Incluir resistencia del aire: m·dv/dt = −(α + βv²)</label></div>
-      <div class="check"><input id="i1cmp" type="checkbox" checked><label for="i1cmp">Comparar con otra velocidad</label></div>
-      <div class="ctrl" id="c1v2"><label>Segunda velocidad <b id="o1v2">110 km/h</b></label><input id="i1v2" type="range" min="20" max="140" step="5" value="110"></div>
-      <button class="btn" id="b1play">▶ Simular frenada</button>
-      <button class="btn sec" id="b1reset">Reiniciar</button>
+    <div>
+      <div class="panel">
+        <h3>Parámetros</h3>
+        <div class="ctrl"><label>Velocidad inicial <b id="o1v">100 km/h</b></label><input id="i1v" type="range" min="20" max="140" step="5" value="100"></div>
+        <div class="ctrl"><label>Deceleración de frenado <b id="o1a">6,0 m/s²</b></label><input id="i1a" type="range" min="3" max="10" step="0.1" value="6"></div>
+        <div class="ctrl"><label>Tiempo de reacción <b id="o1r">1,0 s</b></label><input id="i1r" type="range" min="0.5" max="2.5" step="0.1" value="1"></div>
+        <div class="check"><input id="i1cmp" type="checkbox" checked><label for="i1cmp">Comparar con otra velocidad</label></div>
+        <div class="ctrl" id="c1v2"><label>Segunda velocidad <b id="o1v2">110 km/h</b></label><input id="i1v2" type="range" min="20" max="140" step="5" value="110"></div>
+        <button class="btn" id="b1play">▶ Simular frenada</button>
+        <button class="btn sec" id="b1reset">Reiniciar</button>
+      </div>
+      <div class="panel">
+        <h3>De dónde salen los parámetros</h3>
+        <ul class="params">
+          <li><b>a = 6 m/s²:</b> frenada firme. En un ensayo con un auto instrumentado, las frenadas progresivas promediaron entre 6,0 y 8,3 m/s² (Garrosa et al., 2021).</li>
+          <li><b>Reacción = 1 s:</b> tiempo de referencia usado en la formación de conductores (CONASET).</li>
+        </ul>
+      </div>
     </div>
     <div>
       <div class="kpis">
         <div class="kpi"><div class="v" id="k1d">–</div><div class="l">Distancia de frenado</div></div>
         <div class="kpi"><div class="v" id="k1dt">–</div><div class="l">Distancia total de detención (reacción + frenado)</div></div>
         <div class="kpi"><div class="v" id="k1t">–</div><div class="l">Tiempo de frenado</div></div>
-        <div class="kpi"><div class="v" id="k1s">–</div><div class="l">Metros extra por cada km/h más: d(d)/dv₀</div></div>
+        <div class="kpi"><div class="v" id="k1s">–</div><div class="l">Metros extra por cada km/h más, d′(v₀)</div></div>
       </div>
       <div class="graf">
         <h4>Frenada en la pista</h4>
@@ -102,100 +108,159 @@
         <div class="vivo" id="vivo"></div>
       </div>
       <div class="dos">
-        <div class="graf"><h4>Velocidad v(t) = dx/dt</h4><canvas id="g1v"></canvas></div>
+        <div class="graf"><h4>Velocidad v(t) = x′(t)</h4><canvas id="g1v"></canvas></div>
         <div class="graf"><h4>Posición x(t)</h4><canvas id="g1x"></canvas></div>
       </div>
-      <div class="graf"><h4>Distancia según la velocidad inicial: d = v₀²/(2a)</h4><canvas id="g1d"></canvas></div>
-      <div class="panel"><h3>Ecuaciones con los valores actuales</h3><div class="ec" id="ec1"></div></div>
+      <div class="graf"><h4>Distancia de detención según la velocidad inicial</h4><canvas id="g1d"></canvas></div>
+      <div class="panel"><h3>Derivadas con los valores actuales</h3><div class="ec" id="ec1"></div></div>
     </div>
   </div>
 </section>
 
-<!-- ============ TAB 2 ============ -->
 <section class="tab" id="t2">
   <p class="pregunta"><b>¿Cómo influye la masa en la distancia de frenado?</b> Si los frenos entregan una fuerza fija, a = F/m y la distancia crece con la masa. Si el límite es el neumático, a = μ·g y la masa no influye.</p>
   <div class="grid">
-    <div class="panel">
-      <h3>Parámetros</h3>
-      <div class="ctrl"><label>Masa del vehículo <b id="o2m">1.103 kg</b></label><input id="i2m" type="range" min="900" max="1600" step="1" value="1103"></div>
-      <div class="ctrl"><label>Velocidad inicial <b id="o2v">100 km/h</b></label><input id="i2v" type="range" min="20" max="140" step="5" value="100"></div>
-      <div class="ctrl"><label>Fuerza máxima de los frenos <b id="o2f">6.618 N</b></label><input id="i2f" type="range" min="4000" max="10000" step="50" value="6618"></div>
-      <div class="ctrl"><label>Adherencia del neumático μ <b id="o2mu">0,80</b></label><input id="i2mu" type="range" min="0.3" max="1" step="0.05" value="0.8"></div>
-      <div class="ctrl"><label>Altura del centro de gravedad h <b id="o2h">0,55 m</b></label><input id="i2h" type="range" min="0.4" max="0.8" step="0.01" value="0.55"></div>
-      <div class="ctrl"><label>Distancia entre ejes L <b id="o2l">2,50 m</b></label><input id="i2l" type="range" min="2.2" max="3" step="0.01" value="2.5"></div>
-      <p class="nota">El vehículo frena con la menor de las dos deceleraciones: la de los frenos (F/m) o la del neumático (μ·g).</p>
+    <div>
+      <div class="panel">
+        <h3>Parámetros</h3>
+        <div class="ctrl"><label>Masa del vehículo <b id="o2m">1.103 kg</b></label><input id="i2m" type="range" min="900" max="1600" step="1" value="1103"></div>
+        <div class="ctrl"><label>Velocidad inicial <b id="o2v">100 km/h</b></label><input id="i2v" type="range" min="20" max="140" step="5" value="100"></div>
+        <div class="ctrl"><label>Fuerza máxima de los frenos <b id="o2f">6.618 N</b></label><input id="i2f" type="range" min="4000" max="12000" step="50" value="6618"></div>
+        <div class="ctrl"><label>Adherencia del neumático μ <b id="o2mu">0,80</b></label><input id="i2mu" type="range" min="0.3" max="1" step="0.05" value="0.8"></div>
+        <div class="ctrl"><label>Altura del centro de gravedad h <b id="o2h">0,55 m</b></label><input id="i2h" type="range" min="0.4" max="0.8" step="0.01" value="0.55"></div>
+        <div class="ctrl"><label>Distancia entre ejes L <b id="o2l">2,50 m</b></label><input id="i2l" type="range" min="2.2" max="3" step="0.01" value="2.5"></div>
+      </div>
+      <div class="panel">
+        <h3>De dónde salen los parámetros</h3>
+        <ul class="params">
+          <li><b>m = 1.103 kg:</b> masa del vehículo indicada en el proyecto (Chevrolet Sail).</li>
+          <li><b>F = 6.618 N:</b> fuerza que produce la deceleración de 6 m/s² en ese auto: F = m·a = 1.103 · 6.</li>
+          <li><b>μ = 0,8:</b> coeficiente de fricción cinética de caucho sobre concreto seco (Serway y Jewett, 2019).</li>
+          <li><b>L = 2,50 m:</b> distancia entre ejes, ficha técnica del Sail.</li>
+          <li><b>h = 0,55 m:</b> altura típica del centro de gravedad de un sedán compacto (Gillespie, 1992).</li>
+        </ul>
+      </div>
     </div>
     <div>
       <div class="kpis">
         <div class="kpi"><div class="v" id="k2a">–</div><div class="l">Deceleración real</div></div>
         <div class="kpi"><div class="v" id="k2d">–</div><div class="l">Distancia de frenado</div></div>
-        <div class="kpi"><div class="v" id="k2lim">–</div><div class="l">Qué limita el frenado</div></div>
+        <div class="kpi"><div class="v" id="k2dm">–</div><div class="l">Metros extra por cada 100 kg, d′(m)</div></div>
         <div class="kpi"><div class="v" id="k2del">–</div><div class="l">Peso sobre el eje delantero al frenar</div></div>
       </div>
       <div class="graf"><h4>Distancia de frenado según la masa</h4><canvas id="g2m"></canvas></div>
       <div class="graf"><h4>Carga por eje: estática y al frenar (N)</h4><canvas id="g2e" style="height:200px"></canvas></div>
-      <div class="panel"><h3>Ecuaciones con los valores actuales</h3><div class="ec" id="ec2"></div></div>
+      <div class="panel"><h3>Derivadas con los valores actuales</h3><div class="ec" id="ec2"></div></div>
     </div>
   </div>
 </section>
 
-<!-- ============ TAB 3 ============ -->
 <section class="tab" id="t3">
-  <p class="pregunta"><b>¿Qué relación hay entre la energía cinética y el calor en los discos?</b> La potencia de frenado es −dEc/dt = m·a·v(t), por lo que dT/dt es proporcional a la velocidad.</p>
+  <p class="pregunta"><b>¿Qué relación hay entre la energía cinética y el calor en los discos?</b> La temperatura del disco depende de la distancia recorrida; derivando con la regla de la cadena, dT/dt es proporcional a la velocidad.</p>
   <div class="grid">
-    <div class="panel">
-      <h3>Parámetros</h3>
-      <div class="ctrl"><label>Velocidad inicial <b id="o3v">100 km/h</b></label><input id="i3v" type="range" min="20" max="140" step="5" value="100"></div>
-      <div class="ctrl"><label>Masa del vehículo <b id="o3m">1.103 kg</b></label><input id="i3m" type="range" min="900" max="1600" step="1" value="1103"></div>
-      <div class="ctrl"><label>Deceleración <b id="o3a">6,0 m/s²</b></label><input id="i3a" type="range" min="3" max="9" step="0.1" value="6"></div>
-      <div class="ctrl"><label>Masa de cada disco delantero <b id="o3md">5,0 kg</b></label><input id="i3md" type="range" min="3" max="9" step="0.1" value="5"></div>
-      <div class="ctrl"><label>Número de frenadas seguidas <b id="o3n">10</b></label><input id="i3n" type="range" min="1" max="20" step="1" value="10"></div>
-      <div class="ctrl"><label>Tiempo entre frenadas <b id="o3c">60 s</b></label><input id="i3c" type="range" min="20" max="180" step="5" value="60"></div>
-      <p class="nota">Supuestos: 90 % del calor queda en el disco; c = 460 J/(kg·°C); enfriamiento de Newton con τ = 250 s (macizo), 150 s (ventilado) y 130 s (ventilado ranurado, +20 % de masa).</p>
+    <div>
+      <div class="panel">
+        <h3>Parámetros</h3>
+        <div class="ctrl"><label>Velocidad inicial <b id="o3v">100 km/h</b></label><input id="i3v" type="range" min="20" max="140" step="5" value="100"></div>
+        <div class="ctrl"><label>Masa del vehículo <b id="o3m">1.103 kg</b></label><input id="i3m" type="range" min="900" max="1600" step="1" value="1103"></div>
+        <div class="ctrl"><label>Deceleración <b id="o3a">6,0 m/s²</b></label><input id="i3a" type="range" min="3" max="10" step="0.1" value="6"></div>
+        <div class="ctrl"><label>Masa de cada disco delantero <b id="o3md">5,0 kg</b></label><input id="i3md" type="range" min="3" max="9" step="0.1" value="5"></div>
+      </div>
+      <div class="panel">
+        <h3>De dónde salen los parámetros</h3>
+        <ul class="params">
+          <li><b>c = 460 J/(kg·°C):</b> calor específico de la fundición gris de los discos (Limpert, 2011).</li>
+          <li><b>90 % del calor al disco:</b> en una frenada corta casi todo el calor queda en el disco y el resto en la pastilla (Limpert, 2011).</li>
+          <li><b>m<sub>disco</sub> = 5 kg:</b> un disco ventilado delantero de Chevrolet Aveo pesa 4,67 kg (Ferodo); el del Sail es algo mayor (256 × 24 mm).</li>
+          <li><b>φ:</b> fracción de carga en el eje delantero al frenar, calculada en la pestaña 2.</li>
+        </ul>
+      </div>
     </div>
     <div>
       <div class="kpis">
         <div class="kpi"><div class="v" id="k3e">–</div><div class="l">Energía cinética a disipar</div></div>
         <div class="kpi"><div class="v" id="k3dt">–</div><div class="l">Aumento de temperatura por frenada (disco delantero)</div></div>
-        <div class="kpi"><div class="v" id="k3r">–</div><div class="l">dT/dt al inicio de la frenada</div></div>
-        <div class="kpi"><div class="v" id="k3p">–</div><div class="l">Temperatura máxima, disco ventilado actual</div></div>
+        <div class="kpi"><div class="v" id="k3r">–</div><div class="l">Máximo de dT/dt (en t = 0)</div></div>
+        <div class="kpi"><div class="v" id="k3dm">–</div><div class="l">Variación de ΔT por kg de disco, ΔT′(m<sub>d</sub>)</div></div>
       </div>
       <div class="dos">
-        <div class="graf"><h4>Rapidez de calentamiento dT/dt (°C/s)</h4><canvas id="g3r"></canvas></div>
+        <div class="graf"><h4>Derivada de la temperatura dT/dt (°C/s)</h4><canvas id="g3r"></canvas></div>
         <div class="graf"><h4>Temperatura del disco T(t) en una frenada (°C)</h4><canvas id="g3t"></canvas></div>
       </div>
-      <div class="graf"><h4>Frenadas repetidas: temperatura del disco (°C)</h4><canvas id="g3s" style="height:300px"></canvas></div>
-      <div class="panel"><h3>Ecuaciones con los valores actuales</h3><div class="ec" id="ec3"></div></div>
+      <div class="graf"><h4>Aumento de temperatura por frenada según la masa del disco (°C)</h4><canvas id="g3m"></canvas></div>
+      <div class="panel"><h3>Derivadas con los valores actuales</h3><div class="ec" id="ec3"></div></div>
     </div>
   </div>
 </section>
 
-<!-- ============ TAB 4 ============ -->
 <section class="tab" id="t4">
-  <p class="pregunta"><b>¿Cómo modela el cálculo diferencial la presión hidráulica?</b> La presión sube como P(t) = P<sub>máx</sub>(1 − e<sup>−t/τ</sup>). Una línea acerada se expande menos que una manguera de goma, por lo que su τ es menor.</p>
+  <p class="pregunta"><b>¿Cómo se modela la presión hidráulica?</b> La presión en el caliper sube como P(t) = P<sub>máx</sub>(1 − e<sup>−t/τ</sup>). Su derivada, por regla de la cadena, indica qué tan rápido sube.</p>
   <div class="grid">
-    <div class="panel">
-      <h3>Parámetros</h3>
-      <div class="ctrl"><label>Presión máxima de mordida <b id="o4p">80 bar</b></label><input id="i4p" type="range" min="40" max="120" step="5" value="80"></div>
-      <div class="ctrl"><label>τ manguera de goma <b id="o4g">0,12 s</b></label><input id="i4g" type="range" min="0.04" max="0.3" step="0.01" value="0.12"></div>
-      <div class="ctrl"><label>τ línea acerada <b id="o4s">0,08 s</b></label><input id="i4s" type="range" min="0.02" max="0.3" step="0.01" value="0.08"></div>
-      <div class="ctrl"><label>Velocidad inicial <b id="o4v">100 km/h</b></label><input id="i4v" type="range" min="20" max="140" step="5" value="100"></div>
-      <div class="ctrl"><label>Deceleración máxima <b id="o4a">6,0 m/s²</b></label><input id="i4a" type="range" min="3" max="9" step="0.1" value="6"></div>
-      <p class="nota">Los valores de τ son supuestos de referencia para la simulación.</p>
+    <div>
+      <div class="panel">
+        <h3>Parámetros</h3>
+        <div class="ctrl"><label>Presión máxima de frenada <b id="o4p">80 bar</b></label><input id="i4p" type="range" min="40" max="120" step="5" value="80"></div>
+        <div class="ctrl"><label>Tiempo para llegar al 75 % <b id="o4t">0,36 s</b></label><input id="i4t" type="range" min="0.15" max="0.8" step="0.01" value="0.36"></div>
+        <div class="ctrl"><label>Mejora con línea acerada <b id="o4m">25 %</b></label><input id="i4m" type="range" min="0" max="50" step="5" value="25"></div>
+        <div class="ctrl"><label>Velocidad inicial <b id="o4v">100 km/h</b></label><input id="i4v" type="range" min="20" max="140" step="5" value="100"></div>
+      </div>
+      <div class="panel">
+        <h3>De dónde salen los parámetros</h3>
+        <ul class="params">
+          <li><b>P<sub>máx</sub> = 80 bar:</b> en frenadas de emergencia medidas en un auto de pasajeros la presión promedio fue de 81 a 98 bar (Garrosa et al., 2021).</li>
+          <li><b>0,36 s:</b> tiempo de respuesta y subida de la presión para autos de pasajeros (categoría M1) según la Regulación EEC 71/320 (Bosch). Se toma como el tiempo para llegar al 75 % de P<sub>máx</sub>.</li>
+          <li><b>τ:</b> no se supone; se despeja de P(0,36) = 0,75·P<sub>máx</sub>, lo que da τ = 0,36 / ln 4.</li>
+          <li><b>Mejora de 25 %:</b> escenario del equipo para la línea acerada, que se expande menos que la manguera de goma (FMVSS 106).</li>
+        </ul>
+      </div>
     </div>
     <div>
       <div class="kpis">
-        <div class="kpi"><div class="v" id="k4r">–</div><div class="l">dP/dt inicial (goma → acerada)</div></div>
-        <div class="kpi"><div class="v" id="k4t">–</div><div class="l">Tiempo para llegar al 90 % de la presión</div></div>
-        <div class="kpi"><div class="v" id="k4d">–</div><div class="l">Distancia de frenado (goma → acerada)</div></div>
-        <div class="kpi"><div class="v" id="k4ah">–</div><div class="l">Metros que se ahorran con la línea acerada</div></div>
+        <div class="kpi"><div class="v" id="k4tau">–</div><div class="l">τ calculado (goma → acerada)</div></div>
+        <div class="kpi"><div class="v" id="k4r">–</div><div class="l">Máximo de dP/dt, en t = 0 (goma → acerada)</div></div>
+        <div class="kpi"><div class="v" id="k4t90">–</div><div class="l">Tiempo para el 90 % de la presión</div></div>
+        <div class="kpi"><div class="v" id="k4ah">–</div><div class="l">Metros que se ahorran con la línea acerada (≈ v₀·Δτ)</div></div>
       </div>
       <div class="dos">
         <div class="graf"><h4>Presión en el caliper P(t) (bar)</h4><canvas id="g4p"></canvas></div>
-        <div class="graf"><h4>Rapidez de subida dP/dt (bar/s)</h4><canvas id="g4r"></canvas></div>
+        <div class="graf"><h4>Derivada dP/dt (bar/s)</h4><canvas id="g4r"></canvas></div>
       </div>
-      <div class="graf"><h4>Velocidad en el primer segundo de la frenada (km/h): aquí se ve el retraso de la presión</h4><canvas id="g4v"></canvas></div>
-      <div class="panel"><h3>Ecuaciones con los valores actuales</h3><div class="ec" id="ec4"></div></div>
+      <div class="panel"><h3>Derivadas con los valores actuales</h3><div class="ec" id="ec4"></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="tab" id="t5">
+  <p class="pregunta"><b>Optimización: ¿a qué velocidad pasan más autos por un punto de la vía, si cada uno mantiene su distancia de detención?</b> Ir más rápido hace pasar autos antes, pero obliga a dejar más espacio para frenar. La derivada encuentra el equilibrio.</p>
+  <div class="grid">
+    <div>
+      <div class="panel">
+        <h3>Parámetros</h3>
+        <div class="ctrl"><label>Deceleración de frenado <b id="o5a">6,0 m/s²</b></label><input id="i5a" type="range" min="3" max="10" step="0.1" value="6"></div>
+        <div class="ctrl"><label>Largo del vehículo <b id="o5l">4,25 m</b></label><input id="i5l" type="range" min="3" max="6" step="0.01" value="4.25"></div>
+        <div class="ctrl"><label>Tiempo de reacción <b id="o5r">1,0 s</b></label><input id="i5r" type="range" min="0.5" max="2.5" step="0.1" value="1"></div>
+        <div class="check"><input id="i5cmp" type="checkbox" checked><label for="i5cmp">Comparar con frenos mejorados (a = 8 m/s²)</label></div>
+      </div>
+      <div class="panel">
+        <h3>De dónde salen los parámetros</h3>
+        <ul class="params">
+          <li><b>Largo = 4,25 m:</b> el Chevrolet Sail sedán mide 4.249 mm de largo (ficha técnica).</li>
+          <li><b>a = 6 m/s²:</b> frenada firme (Garrosa et al., 2021).</li>
+          <li><b>Reacción = 1 s:</b> CONASET.</li>
+          <li><b>a = 8 m/s²:</b> escenario de frenos mejorados, dentro de lo medido en frenadas firmes (hasta 8,3 m/s²).</li>
+        </ul>
+      </div>
+    </div>
+    <div>
+      <div class="kpis">
+        <div class="kpi dest"><div class="v" id="k5v">–</div><div class="l">Velocidad óptima v*</div></div>
+        <div class="kpi"><div class="v" id="k5q">–</div><div class="l">Flujo máximo q(v*)</div></div>
+        <div class="kpi"><div class="v" id="k5s">–</div><div class="l">Espacio por auto a v* (largo + detención)</div></div>
+        <div class="kpi"><div class="v" id="k5c">–</div><div class="l" id="k5cl">Con frenos mejorados</div></div>
+      </div>
+      <div class="graf"><h4>Flujo de autos q(v) (autos por hora) según la velocidad (km/h)</h4><canvas id="g5q"></canvas></div>
+      <div class="graf"><h4>Derivada q′(v): positiva antes de v*, cero en v*, negativa después</h4><canvas id="g5d"></canvas></div>
+      <div class="panel"><h3>Resolución paso a paso con los valores actuales</h3><div class="ec" id="ec5"></div></div>
     </div>
   </div>
 </section>
@@ -204,16 +269,14 @@
 
 <script>
 "use strict";
-// ---------------- utilidades ----------------
 const $ = (id) => document.getElementById(id);
 const C = { s1: "#2a78d6", s2: "#eb6834", s3: "#1baf7a", gris: "#93959a", rojo: "#e30513", tinta: "#0b0b0b", tinta2: "#52514e", linea: "#e6e5e1" };
-const g = 9.81, BETA = 0.5 * 1.2 * 0.33 * 2.1, C_FE = 460, GAMMA = 0.9;
+const g = 9.81, C_FE = 460, GAMMA = 0.9;
 const nf = (x, d = 1) => x.toLocaleString("es-CL", { minimumFractionDigits: d, maximumFractionDigits: d });
 const kmh = (v) => v / 3.6;
 const val = (id) => parseFloat($(id).value);
 const linspace = (a, b, n) => Array.from({ length: n }, (_, i) => a + (b - a) * i / (n - 1));
 
-// ---------------- gráfico de líneas en canvas ----------------
 const charts = {};
 function niceStep(range, n) {
   const raw = range / n, p = Math.pow(10, Math.floor(Math.log10(raw))), f = raw / p;
@@ -225,13 +288,13 @@ function draw(id, hoverX) {
   const dpr = window.devicePixelRatio || 1, W = cv.clientWidth, H = cv.clientHeight;
   cv.width = W * dpr; cv.height = H * dpr;
   const ctx = cv.getContext("2d"); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H);
-  const pad = { l: 52, r: 14, t: cfg.legend ? 26 : 10, b: 36 };
+  const pad = { l: 56, r: 14, t: cfg.legend ? 26 : 10, b: 36 };
   let xs = [], ys = [];
   cfg.series.forEach((s) => s.pts.forEach((p) => { xs.push(p[0]); ys.push(p[1]); }));
   (cfg.marks || []).forEach((m) => { xs.push(m.x); ys.push(m.y); });
   if (cfg.hline != null) ys.push(cfg.hline);
   let x0 = cfg.xmin ?? Math.min(...xs), x1 = cfg.xmax ?? Math.max(...xs);
-  let y0 = cfg.ymin ?? Math.min(0, ...ys), y1 = cfg.ymax ?? Math.max(...ys) * 1.08;
+  let y0 = cfg.ymin ?? Math.min(0, ...ys), y1 = cfg.ymax ?? Math.max(...ys) * 1.1;
   if (x1 === x0) x1 = x0 + 1; if (y1 === y0) y1 = y0 + 1;
   const X = (x) => pad.l + (x - x0) / (x1 - x0) * (W - pad.l - pad.r);
   const Y = (y) => H - pad.b - (y - y0) / (y1 - y0) * (H - pad.t - pad.b);
@@ -239,7 +302,7 @@ function draw(id, hoverX) {
   const sy = niceStep(y1 - y0, 5);
   for (let v = Math.ceil(y0 / sy) * sy; v <= y1 + 1e-9; v += sy) {
     ctx.beginPath(); ctx.moveTo(pad.l, Y(v)); ctx.lineTo(W - pad.r, Y(v)); ctx.stroke();
-    ctx.textAlign = "right"; ctx.fillText(nf(v, sy < 1 ? 1 : 0), pad.l - 6, Y(v) + 4);
+    ctx.textAlign = "right"; ctx.fillText(nf(Math.abs(v) < 1e-9 ? 0 : v, sy < 1 ? 1 : 0), pad.l - 6, Y(v) + 4);
   }
   const sx = niceStep(x1 - x0, 6);
   for (let v = Math.ceil(x0 / sx) * sx; v <= x1 + 1e-9; v += sx) {
@@ -251,6 +314,9 @@ function draw(id, hoverX) {
     ctx.setLineDash([6, 4]); ctx.strokeStyle = C.tinta2; ctx.beginPath(); ctx.moveTo(pad.l, Y(cfg.hline)); ctx.lineTo(W - pad.r, Y(cfg.hline)); ctx.stroke(); ctx.setLineDash([]);
     ctx.textAlign = "right"; ctx.fillText(cfg.hlabel || "", W - pad.r - 4, Y(cfg.hline) - 5);
   }
+  (cfg.vlines || []).forEach((vl) => {
+    ctx.setLineDash([4, 4]); ctx.strokeStyle = vl.color; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(X(vl.x), pad.t); ctx.lineTo(X(vl.x), H - pad.b); ctx.stroke(); ctx.setLineDash([]);
+  });
   cfg.series.forEach((s) => {
     ctx.strokeStyle = s.color; ctx.lineWidth = s.w || 2; ctx.setLineDash(s.dash || []); ctx.beginPath();
     s.pts.forEach((p, i) => (i ? ctx.lineTo(X(p[0]), Y(p[1])) : ctx.moveTo(X(p[0]), Y(p[1])))); ctx.stroke(); ctx.setLineDash([]);
@@ -258,7 +324,12 @@ function draw(id, hoverX) {
   (cfg.marks || []).forEach((m) => {
     ctx.fillStyle = m.color; ctx.strokeStyle = "#fff"; ctx.lineWidth = 2;
     ctx.beginPath(); ctx.arc(X(m.x), Y(m.y), 5, 0, 7); ctx.fill(); ctx.stroke();
-    if (m.label) { ctx.fillStyle = C.tinta; ctx.textAlign = X(m.x) > W - pad.r - 30 ? "right" : "center"; ctx.font = "bold 11px Arial"; ctx.fillText(m.label, X(m.x), Y(m.y) - 10); ctx.font = "11px Arial"; }
+    if (m.label) {
+      ctx.fillStyle = C.tinta; ctx.font = "bold 11px Arial";
+      if (m.side) { ctx.textAlign = "left"; const ly = Y(m.y) + (m.below ? 18 : -9); ctx.strokeStyle = "#fff"; ctx.lineWidth = 4; ctx.lineJoin = "round"; ctx.strokeText(m.label, X(m.x) + 10, ly); ctx.fillText(m.label, X(m.x) + 10, ly); }
+      else { ctx.textAlign = X(m.x) > W - pad.r - 60 ? "right" : X(m.x) < pad.l + 60 ? "left" : "center"; ctx.fillText(m.label, X(m.x), Y(m.y) + (m.below ? 18 : -10)); }
+      ctx.font = "11px Arial";
+    }
   });
   if (cfg.legend) {
     let lx = pad.l; ctx.textAlign = "left";
@@ -267,7 +338,6 @@ function draw(id, hoverX) {
       lx += 30 + ctx.measureText(s.name).width;
     });
   }
-  // hover
   cfg._map = { X, Y, x0, x1, pad, W };
   if (hoverX != null && hoverX >= x0 && hoverX <= x1) {
     ctx.strokeStyle = C.gris; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(X(hoverX), pad.t); ctx.lineTo(X(hoverX), H - pad.b); ctx.stroke();
@@ -283,7 +353,7 @@ function draw(id, hoverX) {
 }
 const tip = $("tip");
 document.querySelectorAll("canvas").forEach((cv) => {
-  if (cv.id === "pista") return;
+  if (cv.id === "pista" || cv.id === "g2e") return;
   cv.addEventListener("mousemove", (e) => {
     const cfg = charts[cv.id]; if (!cfg || !cfg._map) return;
     const r = cv.getBoundingClientRect(), m = cfg._map;
@@ -294,42 +364,34 @@ document.querySelectorAll("canvas").forEach((cv) => {
   });
   cv.addEventListener("mouseleave", () => { tip.style.display = "none"; draw(cv.id); });
 });
-window.addEventListener("resize", () => { Object.keys(charts).forEach((id) => draw(id)); drawTrack(anim.t); });
-
-// ---------------- pestañas ----------------
+function redrawAll() { Object.keys(charts).forEach((id) => draw(id)); drawTrack(anim.t); const e = $("g2e"); if (e._draw) e._draw(); }
+window.addEventListener("resize", redrawAll);
 document.querySelectorAll("#nav button").forEach((b) => b.addEventListener("click", () => {
   document.querySelectorAll("#nav button").forEach((x) => x.classList.toggle("on", x === b));
   document.querySelectorAll(".tab").forEach((t) => t.classList.toggle("on", t.id === b.dataset.t));
-  Object.keys(charts).forEach((id) => draw(id)); drawTrack(anim.t);
+  redrawAll();
 }));
+function roundRect(ctx, x, y, w, h, r) { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
 
-// ---------------- modelo de frenado ----------------
-function brake(v0, a, m, aire) {
-  if (!aire) {
-    const ts = v0 / a;
-    return { ts, d: v0 * v0 / (2 * a), v: (t) => Math.max(0, v0 - a * t), x: (t) => { t = Math.min(t, ts); return v0 * t - a * t * t / 2; } };
-  }
-  const al = m * a, k = Math.sqrt(al * BETA) / m, th0 = Math.atan(v0 * Math.sqrt(BETA / al)), ts = th0 / k;
-  return { ts, d: m / (2 * BETA) * Math.log(1 + BETA * v0 * v0 / al),
-    v: (t) => (t >= ts ? 0 : Math.sqrt(al / BETA) * Math.tan(th0 - k * t)),
-    x: (t) => { t = Math.min(t, ts); return m / BETA * (Math.log(Math.cos(th0 - k * t)) - Math.log(Math.cos(th0))); } };
+function brake(v0, a) {
+  const ts = v0 / a;
+  return { ts, d: v0 * v0 / (2 * a), v: (t) => Math.max(0, v0 - a * t), x: (t) => { t = Math.min(t, ts); return v0 * t - a * t * t / 2; } };
 }
 
-// ---------------- TAB 1 ----------------
 const anim = { t: null, raf: null, start: 0 };
 let S1 = null;
 function upd1() {
-  const V = val("i1v"), a = val("i1a"), tr = val("i1r"), m = val("i1m"), aire = $("i1aire").checked, cmp = $("i1cmp").checked, V2 = val("i1v2");
+  const V = val("i1v"), a = val("i1a"), tr = val("i1r"), cmp = $("i1cmp").checked, V2 = val("i1v2");
   $("o1v").textContent = V + " km/h"; $("o1a").textContent = nf(a) + " m/s²"; $("o1r").textContent = nf(tr) + " s";
-  $("o1m").textContent = nf(m, 0) + " kg"; $("o1v2").textContent = V2 + " km/h"; $("c1v2").style.display = cmp ? "" : "none";
-  const v0 = kmh(V), b = brake(v0, a, m, aire);
+  $("o1v2").textContent = V2 + " km/h"; $("c1v2").style.display = cmp ? "" : "none";
+  const v0 = kmh(V), b = brake(v0, a);
   const cars = [{ V, v0, b, color: C.s1 }];
-  if (cmp) { const w0 = kmh(V2); cars.push({ V: V2, v0: w0, b: brake(w0, a, m, aire), color: C.s2 }); }
+  if (cmp) { const w0 = kmh(V2); cars.push({ V: V2, v0: w0, b: brake(w0, a), color: C.s2 }); }
   S1 = { cars, tr, a };
   $("k1d").innerHTML = nf(b.d) + " <small>m</small>";
   $("k1dt").innerHTML = nf(b.d + v0 * tr) + " <small>m</small>";
   $("k1t").innerHTML = nf(b.ts, 2) + " <small>s</small>";
-  $("k1s").innerHTML = nf(v0 / a / 3.6, 2) + " <small>m</small>";
+  $("k1s").innerHTML = nf((tr + v0 / a) / 3.6, 2) + " <small>m</small>";
   const T = Math.max(...cars.map((c) => c.b.ts));
   chart("g1v", { xlabel: "t (s)", ylabel: "v", yu: "km/h", legend: cmp, xmin: 0, xmax: T, ymin: 0,
     series: cars.map((c) => ({ name: c.V + " km/h", color: c.color, pts: linspace(0, c.b.ts, 120).map((t) => [t, c.b.v(t) * 3.6]) })) });
@@ -339,16 +401,13 @@ function upd1() {
   const Vs = linspace(0, 140, 141);
   chart("g1d", { xlabel: "Velocidad inicial (km/h)", ylabel: "d", yu: "m", xd: 0, legend: true, xmin: 0, xmax: 140, ymin: 0,
     series: [
-      { name: "Detención total (reacción + frenado)", color: C.s1, pts: Vs.map((x) => [x, kmh(x) * tr + brake(kmh(x) || 1e-6, a, m, aire).d]) },
-      { name: "Solo frenado", color: C.s2, pts: Vs.map((x) => [x, brake(kmh(x) || 1e-6, a, m, aire).d]) }],
+      { name: "Detención total (reacción + frenado)", color: C.s1, pts: Vs.map((x) => [x, kmh(x) * tr + kmh(x) ** 2 / (2 * a)]) },
+      { name: "Solo frenado", color: C.s2, pts: Vs.map((x) => [x, kmh(x) ** 2 / (2 * a)]) }],
     marks: cars.map((c) => ({ x: c.V, y: c.b.d + c.v0 * tr, color: c.color, label: nf(c.b.d + c.v0 * tr, 0) + " m" })) });
-  $("ec1").innerHTML = aire
-    ? `m·dv/dt = −(α + β·v²), α = m·a = <span class="n">${nf(m * a, 0)} N</span>, β = ½ρC<sub>d</sub>A = <span class="n">${nf(BETA, 3)} kg/m</span><br>
-       v(t) = √(α/β)·tan(θ₀ − (√(αβ)/m)·t), θ₀ = arctan(v₀√(β/α))<br>
-       d = (m/2β)·ln(1 + βv₀²/α) = <span class="n">${nf(b.d)} m</span> (sin aire: ${nf(v0 * v0 / (2 * a))} m)`
-    : `x(t) = v₀t − ½at² = <span class="n">${nf(v0, 2)}</span>·t − <span class="n">${nf(a / 2, 2)}</span>·t²<br>
-       v(t) = dx/dt = <span class="n">${nf(v0, 2)}</span> − <span class="n">${nf(a, 1)}</span>·t &nbsp;&nbsp; a(t) = dv/dt = −<span class="n">${nf(a, 1)}</span> m/s²<br>
-       t = v₀/a = <span class="n">${nf(b.ts, 2)} s</span> &nbsp;&nbsp; d = v₀²/(2a) = <span class="n">${nf(b.d)} m</span> &nbsp;&nbsp; d(d)/dv₀ = v₀/a = <span class="n">${nf(v0 / a, 2)}</span> m por m/s`;
+  $("ec1").innerHTML = `x(t) = v₀t − ½at² = <span class="n">${nf(v0, 2)}</span>·t − <span class="n">${nf(a / 2, 2)}</span>·t²<br>
+     v(t) = x′(t) = <span class="n">${nf(v0, 2)}</span> − <span class="n">${nf(a, 1)}</span>·t &nbsp;&nbsp;&nbsp; a(t) = v′(t) = x″(t) = −<span class="n">${nf(a, 1)}</span> m/s²<br>
+     v(t) = 0 &nbsp;→&nbsp; t = v₀/a = <span class="n">${nf(b.ts, 2)} s</span> &nbsp;&nbsp; d = x(v₀/a) = v₀²/(2a) = <span class="n">${nf(b.d)} m</span><br>
+     D(v₀) = v₀·t<sub>r</sub> + v₀²/(2a) &nbsp;→&nbsp; D′(v₀) = t<sub>r</sub> + v₀/a = <span class="n">${nf(tr + v0 / a, 2)}</span> m por cada m/s (<span class="n">${nf((tr + v0 / a) / 3.6, 2)}</span> m por km/h)`;
   stopAnim(); drawTrack(null);
 }
 function carPos(c, t, tr) { return t <= tr ? c.v0 * t : c.v0 * tr + c.b.x(t - tr); }
@@ -361,7 +420,6 @@ function drawTrack(t) {
   const L = 50, R = W - 20, X = (x) => L + x / maxD * (R - L);
   ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, W, H);
   const lane = cars.length === 1 ? [H / 2 - 20] : [28, 98];
-  // escala
   ctx.font = "11px Arial"; ctx.fillStyle = C.tinta2; ctx.strokeStyle = C.linea; ctx.textAlign = "center";
   const st = niceStep(maxD, 8);
   for (let x = 0; x <= maxD; x += st) { ctx.beginPath(); ctx.moveTo(X(x), 12); ctx.lineTo(X(x), H - 22); ctx.stroke(); ctx.fillText(nf(x, 0) + " m", X(x), H - 6); }
@@ -369,24 +427,20 @@ function drawTrack(t) {
     const y = lane[i], dr = c.v0 * tr, dt = dr + c.b.d;
     ctx.fillStyle = "#3a3a3a"; ctx.fillRect(L - 10, y, R - L + 20, 44);
     ctx.setLineDash([12, 10]); ctx.strokeStyle = "#ddd"; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(L - 10, y + 22); ctx.lineTo(R + 10, y + 22); ctx.stroke(); ctx.setLineDash([]);
-    // zonas
     ctx.fillStyle = "rgba(147,149,154,.55)"; ctx.fillRect(X(0), y + 38, X(dr) - X(0), 6);
     ctx.fillStyle = "rgba(227,5,19,.8)"; ctx.fillRect(X(dr), y + 38, X(dt) - X(dr), 6);
     ctx.fillStyle = "#fff"; ctx.font = "bold 11px Arial"; ctx.textAlign = "left"; ctx.fillText(c.V + " km/h", L - 6, y + 14);
-    // marca de detención
     ctx.strokeStyle = c.color; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(X(dt), y - 4); ctx.lineTo(X(dt), y + 48); ctx.stroke();
     ctx.fillStyle = C.tinta; ctx.textAlign = "center"; ctx.font = "bold 11px Arial"; ctx.fillText(nf(dt, 1) + " m", X(dt), y - 7);
-    // auto
     const tt = t == null ? 0 : t, px = X(carPos(c, tt, tr));
     ctx.fillStyle = c.color; roundRect(ctx, px - 26, y + 8, 26, 22, 4); ctx.fill();
     ctx.fillStyle = "rgba(255,255,255,.75)"; ctx.fillRect(px - 9, y + 11, 6, 16);
     const braking = t != null && t > tr && carVel(c, tt, tr) > 0;
     ctx.fillStyle = braking ? "#ff3b3b" : "#7a1d1d"; ctx.fillRect(px - 28, y + 10, 3, 5); ctx.fillRect(px - 28, y + 23, 3, 5);
   });
-  ctx.font = "11px Arial"; ctx.textAlign = "left"; ctx.fillStyle = C.tinta2;
+  ctx.font = "11px Arial"; ctx.textAlign = "left";
   ctx.fillStyle = "rgba(147,149,154,.8)"; ctx.fillRect(L, H - 38, 14, 5); ctx.fillStyle = C.tinta2; ctx.fillText("reacción", L + 18, H - 33);
   ctx.fillStyle = "rgba(227,5,19,.8)"; ctx.fillRect(L + 80, H - 38, 14, 5); ctx.fillStyle = C.tinta2; ctx.fillText("frenado", L + 98, H - 33);
-  // lectura en vivo
   if (t != null) {
     $("vivo").innerHTML = `<span>t = <b>${nf(t, 2)} s</b></span>` + S1.cars.map((c) => {
       const v = carVel(c, t, tr), fase = t <= tr ? "reacción" : v > 0 ? "frenando" : "detenido";
@@ -394,7 +448,6 @@ function drawTrack(t) {
     }).join("");
   } else $("vivo").innerHTML = "<span>Presiona «Simular frenada» para ver la frenada en tiempo real.</span>";
 }
-function roundRect(ctx, x, y, w, h, r) { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
 function stopAnim() { if (anim.raf) cancelAnimationFrame(anim.raf); anim.raf = null; anim.t = null; }
 $("b1play").addEventListener("click", () => {
   stopAnim(); const tEnd = S1.tr + Math.max(...S1.cars.map((c) => c.b.ts)) + 0.4; anim.start = performance.now();
@@ -402,32 +455,10 @@ $("b1play").addEventListener("click", () => {
   anim.raf = requestAnimationFrame(step);
 });
 $("b1reset").addEventListener("click", () => { stopAnim(); drawTrack(null); });
-["i1v", "i1a", "i1r", "i1m", "i1aire", "i1cmp", "i1v2"].forEach((id) => $(id).addEventListener("input", upd1));
+["i1v", "i1a", "i1r", "i1cmp", "i1v2"].forEach((id) => $(id).addEventListener("input", upd1));
 
-// ---------------- TAB 2 ----------------
-function upd2() {
-  const m = val("i2m"), V = val("i2v"), F = val("i2f"), mu = val("i2mu"), h = val("i2h"), L = val("i2l");
-  $("o2m").textContent = nf(m, 0) + " kg"; $("o2v").textContent = V + " km/h"; $("o2f").textContent = nf(F, 0) + " N";
-  $("o2mu").textContent = nf(mu, 2); $("o2h").textContent = nf(h, 2) + " m"; $("o2l").textContent = nf(L, 2) + " m";
-  const v0 = kmh(V), aS = F / m, aN = mu * g, a = Math.min(aS, aN), d = v0 * v0 / (2 * a);
-  $("k2a").innerHTML = nf(a, 2) + " <small>m/s²</small>"; $("k2d").innerHTML = nf(d) + " <small>m</small>";
-  $("k2lim").innerHTML = aS < aN ? "Frenos" : "Neumático";
-  const W = m * g, dW = m * a * h / L, fd = 0.6 * W + dW, ft = 0.4 * W - dW;
-  $("k2del").innerHTML = nf(fd / W * 100) + " <small>%</small>";
-  const ms = linspace(900, 1600, 71);
-  chart("g2m", { xlabel: "Masa (kg)", ylabel: "d", yu: "m", xd: 0, legend: true, xmin: 900, xmax: 1600, ymin: 0,
-    series: [
-      { name: "Límite de los frenos: a = F/m", color: C.s2, pts: ms.map((x) => [x, v0 * v0 * x / (2 * F)]) },
-      { name: "Límite del neumático: a = μg", color: C.s1, pts: ms.map((x) => [x, v0 * v0 / (2 * aN)]) },
-      { name: "Distancia real", color: C.tinta, w: 1.2, dash: [4, 3], pts: ms.map((x) => [x, v0 * v0 / (2 * Math.min(F / x, aN))]) }],
-    marks: [{ x: m, y: d, color: C.rojo, label: nf(d) + " m" }] });
-  barChart("g2e", [["Delantero", 0.6 * W, fd], ["Trasero", 0.4 * W, ft]]);
-  $("ec2").innerHTML = `a = mín(F/m, μg) = mín(<span class="n">${nf(aS, 2)}</span>, <span class="n">${nf(aN, 2)}</span>) = <span class="n">${nf(a, 2)} m/s²</span><br>
-    d = v₀²/(2a) = m·v₀²/(2F) si limitan los frenos → d(d)/dm = v₀²/(2F) = <span class="n">${nf(v0 * v0 / (2 * F) * 100, 2)} m</span> por cada 100 kg<br>
-    ΔW = m·a·h/L = <span class="n">${nf(dW, 0)} N</span> se trasladan del eje trasero al delantero`;
-}
 function barChart(id, rows) {
-  const cv = $(id); charts[id] = null;
+  const cv = $(id);
   const drawBars = () => {
     if (!cv.offsetParent) return;
     const dpr = window.devicePixelRatio || 1, W = cv.clientWidth, H = cv.clientHeight;
@@ -446,76 +477,106 @@ function barChart(id, rows) {
   };
   cv._draw = drawBars; drawBars();
 }
+function upd2() {
+  const m = val("i2m"), V = val("i2v"), F = val("i2f"), mu = val("i2mu"), h = val("i2h"), L = val("i2l");
+  $("o2m").textContent = nf(m, 0) + " kg"; $("o2v").textContent = V + " km/h"; $("o2f").textContent = nf(F, 0) + " N";
+  $("o2mu").textContent = nf(mu, 2); $("o2h").textContent = nf(h, 2) + " m"; $("o2l").textContent = nf(L, 2) + " m";
+  const v0 = kmh(V), aS = F / m, aN = mu * g, a = Math.min(aS, aN), d = v0 * v0 / (2 * a);
+  const lim = aS < aN;
+  $("k2a").innerHTML = nf(a, 2) + " <small>m/s²</small>"; $("k2d").innerHTML = nf(d) + " <small>m</small>";
+  $("k2dm").innerHTML = lim ? nf(v0 * v0 / (2 * F) * 100, 1) + " <small>m</small>" : "0 <small>m</small>";
+  const W = m * g, dW = m * a * h / L, fd = 0.6 * W + dW, ft = 0.4 * W - dW;
+  $("k2del").innerHTML = nf(fd / W * 100) + " <small>%</small>";
+  const ms = linspace(900, 1600, 71);
+  chart("g2m", { xlabel: "Masa (kg)", ylabel: "d", yu: "m", xd: 0, legend: true, xmin: 900, xmax: 1600, ymin: 0,
+    series: [
+      { name: "Límite de los frenos: a = F/m", color: C.s2, pts: ms.map((x) => [x, v0 * v0 * x / (2 * F)]) },
+      { name: "Límite del neumático: a = μg", color: C.s1, pts: ms.map((x) => [x, v0 * v0 / (2 * aN)]) },
+      { name: "Distancia real", color: C.tinta, w: 1.2, dash: [4, 3], pts: ms.map((x) => [x, v0 * v0 / (2 * Math.min(F / x, aN))]) }],
+    marks: [{ x: m, y: d, color: C.rojo, label: nf(d) + " m" }] });
+  barChart("g2e", [["Delantero", 0.6 * W, fd], ["Trasero", 0.4 * W, ft]]);
+  $("ec2").innerHTML = `a = mín(F/m, μg) = mín(<span class="n">${nf(aS, 2)}</span>, <span class="n">${nf(aN, 2)}</span>) = <span class="n">${nf(a, 2)} m/s²</span> → limita ${lim ? "el sistema de frenos" : "el neumático"}<br>
+    d(m) = v₀²·m / (2F) &nbsp;→&nbsp; d′(m) = v₀²/(2F) = <span class="n">${nf(v0 * v0 / (2 * F), 4)}</span> m por kg (constante: la distancia crece en línea recta con la masa)<br>
+    ΔW = m·a·h/L = <span class="n">${nf(dW, 0)} N</span> pasan del eje trasero al delantero`;
+}
 ["i2m", "i2v", "i2f", "i2mu", "i2h", "i2l"].forEach((id) => $(id).addEventListener("input", upd2));
 
-// ---------------- TAB 3 ----------------
 function upd3() {
-  const V = val("i3v"), m = val("i3m"), a = val("i3a"), md = val("i3md"), n = val("i3n"), cyc = val("i3c");
-  $("o3v").textContent = V + " km/h"; $("o3m").textContent = nf(m, 0) + " kg"; $("o3a").textContent = nf(a) + " m/s²";
-  $("o3md").textContent = nf(md) + " kg"; $("o3n").textContent = n; $("o3c").textContent = cyc + " s";
+  const V = val("i3v"), m = val("i3m"), a = val("i3a"), md = val("i3md");
+  $("o3v").textContent = V + " km/h"; $("o3m").textContent = nf(m, 0) + " kg"; $("o3a").textContent = nf(a) + " m/s²"; $("o3md").textContent = nf(md) + " kg";
   const v0 = kmh(V), Ec = 0.5 * m * v0 * v0, phi = 0.6 + a * 0.55 / (g * 2.5), ts = v0 / a;
-  const k = GAMMA * phi * m * a / (2 * md * C_FE); // °C por metro
-  const dT = k * v0 * v0 / (2 * a), r0 = k * v0;
-  $("k3e").innerHTML = nf(Ec / 1000, 0) + " <small>kJ</small>"; $("k3dt").innerHTML = nf(dT) + " <small>°C</small>"; $("k3r").innerHTML = nf(r0) + " <small>°C/s</small>";
+  const Q = GAMMA * phi * Ec / 2, k = GAMMA * phi * m * a / (2 * md * C_FE), dT = Q / (md * C_FE), r0 = k * v0;
+  const dTdm = -Q / (md * md * C_FE);
+  $("k3e").innerHTML = nf(Ec / 1000, 0) + " <small>kJ</small>"; $("k3dt").innerHTML = nf(dT) + " <small>°C</small>";
+  $("k3r").innerHTML = nf(r0) + " <small>°C/s</small>"; $("k3dm").innerHTML = nf(dTdm) + " <small>°C/kg</small>";
   const tt = linspace(0, ts, 100);
-  chart("g3r", { xlabel: "t (s)", ylabel: "dT/dt", yu: "°C/s", xmin: 0, ymin: 0, series: [{ color: C.s2, pts: tt.map((t) => [t, k * (v0 - a * t)]) }] });
+  chart("g3r", { xlabel: "t (s)", ylabel: "dT/dt", yu: "°C/s", xmin: 0, ymin: 0, series: [{ color: C.s2, pts: tt.map((t) => [t, k * (v0 - a * t)]) }], marks: [{ x: 0, y: r0, color: C.rojo, label: "máximo: " + nf(r0) + " °C/s" }] });
   chart("g3t", { xlabel: "t (s)", ylabel: "T", yu: "°C", xmin: 0, ymin: 0, series: [{ color: C.s2, pts: tt.map((t) => [t, 20 + k * (v0 * t - a * t * t / 2)]) }] });
-  const discos = [["Macizo", 250, md, C.s2], ["Ventilado (actual)", 150, md, C.s1], ["Ventilado ranurado +20 % masa", 130, md * 1.2, C.s3]];
-  const series = [], picos = [];
-  discos.forEach(([nom, tau, mdi, col]) => {
-    const dTi = dT * md / mdi, pts = []; let T = 20, pico = 20;
-    for (let i = 0; i < n; i++) {
-      const t0 = i * cyc;
-      for (const s of linspace(0, ts, 12)) pts.push([t0 + s, T + dTi * (v0 * s - a * s * s / 2) / (v0 * ts / 2)]);
-      T += dTi; pico = Math.max(pico, T);
-      const rest = Math.max(cyc - ts, 0);
-      for (const s of linspace(0, rest, 30).slice(1)) pts.push([t0 + ts + s, 20 + (T - 20) * Math.exp(-s / tau)]);
-      T = 20 + (T - 20) * Math.exp(-rest / tau);
-    }
-    series.push({ name: nom, color: col, w: 1.6, pts }); picos.push(pico);
-  });
-  $("k3p").innerHTML = nf(picos[1], 0) + " <small>°C</small>";
-  chart("g3s", { xlabel: "t (s)", ylabel: "T", yu: "°C", xd: 0, legend: true, xmin: 0, ymin: 0, ymax: Math.max(400, ...picos) * 1.1, hline: 350, hlabel: "Riesgo de fading ≈ 350 °C", series });
-  $("ec3").innerHTML = `E<sub>c</sub> = ½mv² = <span class="n">${nf(Ec / 1000, 1)} kJ</span> &nbsp;&nbsp; eje delantero: φ = 0,6 + a·h/(g·L) = <span class="n">${nf(phi, 3)}</span><br>
-    dT/dt = 0,9·φ·m·a·v(t) / (2·m<sub>disco</sub>·c) = <span class="n">${nf(k, 3)}</span>·v(t) &nbsp;→&nbsp; T(t) = T₀ + <span class="n">${nf(k, 3)}</span>·x(t)<br>
-    ΔT por frenada = <span class="n">${nf(dT)} °C</span> &nbsp;&nbsp; enfriamiento: dT/dt = −(T − T<sub>amb</sub>)/τ<br>
-    Máximo en ${n} frenadas: macizo <span class="n">${nf(picos[0], 0)} °C</span>, ventilado <span class="n">${nf(picos[1], 0)} °C</span>, ranurado <span class="n">${nf(picos[2], 0)} °C</span>`;
+  const mds = linspace(3, 9, 121);
+  chart("g3m", { xlabel: "Masa de cada disco (kg)", ylabel: "ΔT", yu: "°C", legend: false, xmin: 3, xmax: 9, ymin: 0,
+    series: [{ color: C.s2, pts: mds.map((x) => [x, Q / (x * C_FE)]) }],
+    marks: [{ x: md, y: dT, color: C.rojo, label: nf(dT) + " °C" }, { x: md * 1.2, y: Q / (md * 1.2 * C_FE), color: C.s3, label: "+20 % masa: " + nf(Q / (md * 1.2 * C_FE)) + " °C", below: true }] });
+  $("ec3").innerHTML = `E<sub>c</sub> = ½mv₀² = <span class="n">${nf(Ec / 1000, 1)} kJ</span> &nbsp;&nbsp; calor por disco delantero: Q = 0,9·φ·E<sub>c</sub>/2 = <span class="n">${nf(Q / 1000, 1)} kJ</span> (φ = ${nf(phi, 3)})<br>
+    T(t) = T₀ + k·x(t), con k = <span class="n">${nf(k, 3)}</span> °C/m &nbsp;→&nbsp; dT/dt = k·x′(t) = k·v(t) &nbsp;<span class="paso">(regla de la cadena)</span><br>
+    dT/dt = k(v₀ − at) es decreciente en [0, ${nf(ts, 2)}] → máximo absoluto en t = 0: <span class="n">${nf(r0)} °C/s</span><br>
+    ΔT(m<sub>d</sub>) = Q/(m<sub>d</sub>·c) &nbsp;→&nbsp; ΔT′(m<sub>d</sub>) = −Q/(m<sub>d</sub>²·c) = <span class="n">${nf(dTdm)}</span> °C por kg &nbsp;<span class="paso">(negativa: más masa, menos temperatura)</span>`;
 }
-["i3v", "i3m", "i3a", "i3md", "i3n", "i3c"].forEach((id) => $(id).addEventListener("input", upd3));
+["i3v", "i3m", "i3a", "i3md"].forEach((id) => $(id).addEventListener("input", upd3));
 
-// ---------------- TAB 4 ----------------
-function simRamp(v0, a, tau) {
-  const dt = 0.001, pts = []; let t = 0, v = v0, x = 0;
-  while (v > 0 && t < 60) { const ac = a * (1 - Math.exp(-t / tau)); if (pts.length === 0 || Math.round(t * 1000) % 20 === 0) pts.push([t, v * 3.6]); x += v * dt; v -= ac * dt; t += dt; }
-  pts.push([t, 0]); return { x, t, pts };
-}
 function upd4() {
-  const Pm = val("i4p"), tg = val("i4g"), ts_ = val("i4s"), V = val("i4v"), a = val("i4a");
-  $("o4p").textContent = Pm + " bar"; $("o4g").textContent = nf(tg, 2) + " s"; $("o4s").textContent = nf(ts_, 2) + " s";
-  $("o4v").textContent = V + " km/h"; $("o4a").textContent = nf(a) + " m/s²";
-  const v0 = kmh(V), rg = simRamp(v0, a, tg), rs = simRamp(v0, a, ts_), dIdeal = v0 * v0 / (2 * a);
+  const Pm = val("i4p"), t75 = val("i4t"), mej = val("i4m"), V = val("i4v");
+  $("o4p").textContent = Pm + " bar"; $("o4t").textContent = nf(t75, 2) + " s"; $("o4m").textContent = mej + " %"; $("o4v").textContent = V + " km/h";
+  const tg = t75 / Math.log(4), ts_ = tg * (1 - mej / 100), v0 = kmh(V);
+  $("k4tau").innerHTML = `${nf(tg, 2)} → ${nf(ts_, 2)} <small>s</small>`;
   $("k4r").innerHTML = `${nf(Pm / tg, 0)} → ${nf(Pm / ts_, 0)} <small>bar/s</small>`;
-  $("k4t").innerHTML = `${nf(tg * Math.LN10, 2)} → ${nf(ts_ * Math.LN10, 2)} <small>s</small>`;
-  $("k4d").innerHTML = `${nf(rg.x)} → ${nf(rs.x)} <small>m</small>`;
-  $("k4ah").innerHTML = nf(rg.x - rs.x, 2) + " <small>m</small>";
-  const tp = linspace(0, Math.max(0.6, 5 * Math.max(tg, ts_)), 200);
+  $("k4t90").innerHTML = `${nf(tg * Math.LN10, 2)} → ${nf(ts_ * Math.LN10, 2)} <small>s</small>`;
+  $("k4ah").innerHTML = nf(v0 * (tg - ts_), 2) + " <small>m</small>";
+  const tp = linspace(0, Math.max(1, 5 * tg), 200);
   const sr = [["Manguera de goma", tg, C.s2], ["Línea acerada", ts_, C.s1]];
-  chart("g4p", { xlabel: "t (s)", ylabel: "P", yu: "bar", legend: true, xmin: 0, ymin: 0, series: sr.map(([n, t, c]) => ({ name: n, color: c, pts: tp.map((x) => [x, Pm * (1 - Math.exp(-x / t))]) })) });
-  chart("g4r", { xlabel: "t (s)", ylabel: "dP/dt", yu: "bar/s", legend: true, xmin: 0, ymin: 0, series: sr.map(([n, t, c]) => ({ name: n, color: c, pts: tp.map((x) => [x, Pm / t * Math.exp(-x / t)]) })) });
-  chart("g4v", { xlabel: "t (s)", ylabel: "v", yu: "km/h", legend: true, xmin: 0, xmax: Math.min(1, v0 / a), ymin: Math.max(0, (v0 - a * Math.min(1, v0 / a)) * 3.6 - 3), ymax: V + 2,
-    series: [{ name: "Manguera de goma", color: C.s2, pts: rg.pts }, { name: "Línea acerada", color: C.s1, pts: rs.pts },
-      { name: "Presión instantánea (ideal)", color: C.gris, dash: [5, 4], w: 1.4, pts: linspace(0, v0 / a, 200).map((t) => [t, (v0 - a * t) * 3.6]) }].map((s) => ({ ...s, pts: s.pts.filter((p) => p[0] <= Math.min(1, v0 / a) + 1e-9) })) });
-  $("ec4").innerHTML = `P(t) = <span class="n">${Pm}</span>·(1 − e<sup>−t/τ</sup>) &nbsp;→&nbsp; dP/dt = (P<sub>máx</sub>/τ)·e<sup>−t/τ</sup>, máxima en t = 0<br>
-    a(t) = a<sub>máx</sub>(1 − e<sup>−t/τ</sup>) &nbsp;→&nbsp; distancia extra ≈ v₀·τ<br>
-    Ideal: <span class="n">${nf(dIdeal)} m</span> · goma: <span class="n">${nf(rg.x)} m</span> (≈ ${nf(dIdeal)} + ${nf(v0 * tg, 2)}) · acerada: <span class="n">${nf(rs.x)} m</span> (≈ ${nf(dIdeal)} + ${nf(v0 * ts_, 2)})`;
+  chart("g4p", { xlabel: "t (s)", ylabel: "P", yu: "bar", legend: true, xmin: 0, ymin: 0, ymax: Pm * 1.15, hline: 0.75 * Pm, hlabel: "75 % de Pmáx",
+    series: sr.map(([n, t, c]) => ({ name: n, color: c, pts: tp.map((x) => [x, Pm * (1 - Math.exp(-x / t))]) })) });
+  chart("g4r", { xlabel: "t (s)", ylabel: "dP/dt", yu: "bar/s", legend: true, xmin: 0, ymin: 0,
+    series: sr.map(([n, t, c]) => ({ name: n, color: c, pts: tp.map((x) => [x, Pm / t * Math.exp(-x / t)]) })) });
+  $("ec4").innerHTML = `P(t) = <span class="n">${Pm}</span>·(1 − e<sup>−t/τ</sup>) &nbsp;&nbsp; P(${nf(t75, 2)}) = 0,75·P<sub>máx</sub> → e<sup>−${nf(t75, 2)}/τ</sup> = 0,25 → τ = ${nf(t75, 2)}/ln 4 = <span class="n">${nf(tg, 3)} s</span><br>
+    P′(t) = P<sub>máx</sub>·e<sup>−t/τ</sup>·(1/τ) = (P<sub>máx</sub>/τ)·e<sup>−t/τ</sup> &nbsp;<span class="paso">(regla de la cadena)</span><br>
+    P′(t) > 0 siempre (la presión siempre sube) y es decreciente → su máximo está en t = 0: goma <span class="n">${nf(Pm / tg, 0)}</span>, acerada <span class="n">${nf(Pm / ts_, 0)}</span> bar/s<br>
+    Mientras la presión sube, el auto sigue casi a v₀: el retraso extra cuesta ≈ v₀·Δτ = ${nf(v0, 2)} · ${nf(tg - ts_, 3)} = <span class="n">${nf(v0 * (tg - ts_), 2)} m</span>`;
 }
-["i4p", "i4g", "i4s", "i4v", "i4a"].forEach((id) => $(id).addEventListener("input", upd4));
+["i4p", "i4t", "i4m", "i4v"].forEach((id) => $(id).addEventListener("input", upd4));
 
-// barras se redibujan al cambiar de pestaña
-document.querySelectorAll("#nav button").forEach((b) => b.addEventListener("click", () => { const e = $("g2e"); if (e._draw) e._draw(); }));
-window.addEventListener("resize", () => { const e = $("g2e"); if (e._draw) e._draw(); });
+function upd5() {
+  const a = val("i5a"), Lc = val("i5l"), tr = val("i5r"), cmp = $("i5cmp").checked;
+  $("o5a").textContent = nf(a) + " m/s²"; $("o5l").textContent = nf(Lc, 2) + " m"; $("o5r").textContent = nf(tr) + " s";
+  const q = (v, aa) => 3600 * v / (Lc + tr * v + v * v / (2 * aa));
+  const dq = (v, aa) => { const den = Lc + tr * v + v * v / (2 * aa); return 3600 * (Lc - v * v / (2 * aa)) / (den * den); };
+  const vs = Math.sqrt(2 * a * Lc), qs = q(vs, a), a2 = 8, vs2 = Math.sqrt(2 * a2 * Lc), qs2 = q(vs2, a2);
+  $("k5v").innerHTML = nf(vs * 3.6) + " <small>km/h</small>";
+  $("k5q").innerHTML = nf(qs, 0) + " <small>autos/h</small>";
+  $("k5s").innerHTML = nf(Lc + tr * vs + vs * vs / (2 * a)) + " <small>m</small>";
+  $("k5c").innerHTML = cmp ? `${nf(vs2 * 3.6)} <small>km/h</small>` : "–"; $("k5cl").textContent = cmp ? `v* con frenos mejorados (${nf(qs2, 0)} autos/h)` : "Con frenos mejorados";
+  const V = linspace(1, 120, 240);
+  const ser = [{ name: `a = ${nf(a)} m/s²`, color: C.s1, pts: V.map((x) => [x, q(kmh(x), a)]) }];
+  const mk = [{ x: vs * 3.6, y: qs, color: C.rojo, label: `máximo: ${nf(vs * 3.6)} km/h · ${nf(qs, 0)} autos/h`, below: true, side: true }];
+  if (cmp) { ser.push({ name: "a = 8 m/s² (frenos mejorados)", color: C.s3, pts: V.map((x) => [x, q(kmh(x), a2)]) }); mk.push({ x: vs2 * 3.6, y: qs2, color: C.s3, label: `${nf(vs2 * 3.6)} km/h · ${nf(qs2, 0)} autos/h`, side: true }); }
+  chart("g5q", { xlabel: "Velocidad (km/h)", ylabel: "q", yu: "autos/h", yd: 0, xd: 0, legend: true, xmin: 0, xmax: 120, ymin: 0, series: ser, marks: mk, vlines: [{ x: vs * 3.6, color: C.rojo }] });
+  chart("g5d", { xlabel: "Velocidad (km/h)", ylabel: "q′(v)", yu: "", yd: 0, xd: 0, xmin: 0, xmax: 120, hline: 0, hlabel: "q′(v) = 0",
+    series: [{ color: C.s1, pts: V.map((x) => [x, dq(kmh(x), a)]) }], marks: [{ x: vs * 3.6, y: 0, color: C.rojo, label: "v* = " + nf(vs * 3.6) + " km/h", side: true }], vlines: [{ x: vs * 3.6, color: C.rojo }] });
+  const v1 = vs * 0.5, v2 = vs * 1.5;
+  $("ec5").innerHTML = `<span class="paso">1. Espacio que ocupa cada auto: su largo más su distancia de detención</span><br>
+    s(v) = L + t<sub>r</sub>·v + v²/(2a) = <span class="n">${nf(Lc, 2)}</span> + <span class="n">${nf(tr, 1)}</span>·v + v²/<span class="n">${nf(2 * a, 1)}</span><br>
+    <span class="paso">2. Autos por hora que pasan por un punto</span><br>
+    q(v) = 3600·v / s(v)<br>
+    <span class="paso">3. Derivada con la regla del cociente</span><br>
+    q′(v) = 3600·[s(v) − v·s′(v)] / s(v)² = 3600·[L − v²/(2a)] / s(v)²<br>
+    <span class="paso">4. Punto crítico</span><br>
+    q′(v) = 0 → L − v²/(2a) = 0 → v* = √(2aL) = √(${nf(2 * a * Lc, 2)}) = <span class="n">${nf(vs, 2)} m/s = ${nf(vs * 3.6)} km/h</span><br>
+    <span class="paso">5. Criterio de la primera derivada</span><br>
+    q′(${nf(v1 * 3.6, 0)} km/h) = ${nf(dq(v1, a), 1)} > 0 &nbsp;y&nbsp; q′(${nf(v2 * 3.6, 0)} km/h) = ${nf(dq(v2, a), 1)} < 0 → <b>máximo</b>: q(v*) = <span class="n">${nf(qs, 0)} autos/h</span><br>
+    <span class="paso">Conclusión: v* no depende del tiempo de reacción, pero sí de la deceleración. Mejores frenos (a mayor) suben la velocidad óptima y el flujo máximo.</span>`;
+}
+["i5a", "i5l", "i5r", "i5cmp"].forEach((id) => $(id).addEventListener("input", upd5));
 
-upd1(); upd2(); upd3(); upd4();
+upd1(); upd2(); upd3(); upd4(); upd5();
 </script>
 </body>
 </html>
