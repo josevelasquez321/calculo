@@ -1,13 +1,7 @@
-"""
-Simulador del sistema de frenado - Chevrolet Sail
-Proyecto ABPro: Optimización cinemática y dinámica del sistema de frenado
-mediante modelado matemático y cálculo diferencial.
-
-Uso:  python simulador_frenado.py [carpeta_salida]
-Calcula los resultados del modelo y guarda los gráficos en PNG.
-Los parámetros marcados como SUPUESTO deben reemplazarse por mediciones reales.
-"""
-import sys, os, math
+import sys
+import os
+import math
+import json
 import numpy as np
 import matplotlib
 matplotlib.use("Agg")
@@ -16,177 +10,214 @@ import matplotlib.pyplot as plt
 OUT = sys.argv[1] if len(sys.argv) > 1 else "graficos"
 os.makedirs(OUT, exist_ok=True)
 
-# ---------------- Parámetros ----------------
 g = 9.81
-m = 1103.0            # kg, masa del vehículo (dato del proyecto)
-a_f = 6.0             # m/s^2, deceleración de frenado de referencia (dato del proyecto)
-L = 2.50              # m, distancia entre ejes (ficha Sail 1.5 LT)
-h = 0.55              # m, altura del centro de gravedad (SUPUESTO)
-w_del = 0.60          # fracción estática de peso en eje delantero (SUPUESTO, tracción delantera)
-rho, Cd, A = 1.2, 0.33, 2.1   # aire, coef. arrastre, área frontal (SUPUESTOS típicos)
-beta = 0.5 * rho * Cd * A     # kg/m
-alpha = m * a_f               # N, fuerza de frenado + rodadura
-t_reac = 1.0                  # s, tiempo de reacción (CONASET)
-m_disco = 5.0                 # kg por disco delantero (SUPUESTO)
-c_fe = 460.0                  # J/(kg K), fundición gris
-gamma = 0.90                  # fracción del calor que va al disco (SUPUESTO)
-P_max = 80.0                  # bar, presión máxima de mordida (SUPUESTO)
-tau_goma, tau_acero = 0.12, 0.08   # s, constantes de tiempo de la línea (SUPUESTO)
+m = 1103.0
+a_f = 6.0
+t_r = 1.0
+L_ejes = 2.50
+h_cg = 0.55
+w_del = 0.60
+mu = 0.8
+largo = 4.25
+c_fe = 460.0
+gamma = 0.90
+m_disco = 5.0
+P_max = 80.0
+t75 = 0.36
+mejora_acerada = 0.25
+a_mejorada = 8.0
 
-kmh = lambda v: v / 3.6
-
-# ---------------- Paleta ----------------
-C1, C2, C3 = "#2a78d6", "#eb6834", "#1baf7a"
-INK, INK2, GRID = "#0b0b0b", "#52514e", "#e6e5e1"
+C1, C2, C3, ROJO = "#2a78d6", "#eb6834", "#1baf7a", "#e30513"
+INK2, GRID = "#52514e", "#e6e5e1"
 plt.rcParams.update({
     "font.family": "Liberation Sans", "font.size": 10,
-    "axes.edgecolor": INK2, "axes.labelcolor": INK, "xtick.color": INK2, "ytick.color": INK2,
+    "axes.edgecolor": INK2, "xtick.color": INK2, "ytick.color": INK2,
     "axes.spines.top": False, "axes.spines.right": False, "axes.grid": True,
     "grid.color": GRID, "grid.linewidth": 0.8, "lines.linewidth": 2,
     "legend.frameon": False, "figure.dpi": 200,
 })
+
+
+def kmh(v):
+    return v / 3.6
+
 
 def guardar(fig, nombre):
     fig.tight_layout()
     fig.savefig(os.path.join(OUT, nombre), dpi=200)
     plt.close(fig)
 
+
+def posicion(t, v0, a=a_f):
+    return v0 * t - 0.5 * a * t ** 2
+
+
+def velocidad(t, v0, a=a_f):
+    return v0 - a * t
+
+
+def distancia_frenado(v0, a=a_f):
+    return v0 ** 2 / (2 * a)
+
+
+def distancia_detencion(v0, a=a_f, tr=t_r):
+    return tr * v0 + v0 ** 2 / (2 * a)
+
+
+def derivada_detencion(v0, a=a_f, tr=t_r):
+    return tr + v0 / a
+
+
 R = {}
-
-# ---------------- 1. Aceleración 0-100 (cinemática del proyecto) ----------------
-a_acc = kmh(100) / 11.3
-R["a_acc"] = a_acc
-R["F_acc"] = m * a_acc
-
-# ---------------- 2. Frenado: modelo básico y modelo con arrastre ----------------
-def d_basico(v0, a=a_f):
-    return v0**2 / (2 * a)
-
-def d_arrastre(v0):
-    return m / (2 * beta) * math.log(1 + beta * v0**2 / alpha)
-
-def t_arrastre(v0):
-    return m / math.sqrt(alpha * beta) * math.atan(v0 * math.sqrt(beta / alpha))
 
 tabla = []
 for V in (40, 60, 80, 100):
     v0 = kmh(V)
-    tabla.append(dict(V=V, v0=v0, t=v0 / a_f, d=d_basico(v0), d_reac=v0 * t_reac,
-                      d_tot=d_basico(v0) + v0 * t_reac, d_arr=d_arrastre(v0),
-                      t_arr=t_arrastre(v0), Ec=0.5 * m * v0**2,
-                      sens=v0 / a_f / 3.6))
-R["tabla"] = tabla
+    tabla.append({
+        "V": V,
+        "t_frenado": v0 / a_f,
+        "d_frenado": distancia_frenado(v0),
+        "d_detencion": distancia_detencion(v0),
+        "D_prima_m_por_kmh": derivada_detencion(v0) / 3.6,
+        "Ec_kJ": 0.5 * m * v0 ** 2 / 1000,
+    })
+R["velocidad"] = tabla
 
-# Curvas v(t), x(t) desde 100 km/h
+F = m * a_f
 v0 = kmh(100)
-ts = np.linspace(0, v0 / a_f, 300)
-v_b = v0 - a_f * ts
-x_b = v0 * ts - 0.5 * a_f * ts**2
-k = math.sqrt(alpha * beta) / m
-th0 = math.atan(v0 * math.sqrt(beta / alpha))
-ta = np.linspace(0, t_arrastre(v0), 300)
-v_a = math.sqrt(alpha / beta) * np.tan(th0 - k * ta)
-x_a = m / beta * (np.log(np.cos(th0 - k * ta)) - np.log(math.cos(th0)))
+R["masa"] = {
+    "F_N": F,
+    "d_prima_m_por_kg": v0 ** 2 / (2 * F),
+    "casos": [{"m": mm, "a": F / mm, "d": mm * v0 ** 2 / (2 * F)} for mm in (1103, 1178, 1460)],
+    "d_neumatico": v0 ** 2 / (2 * mu * g),
+}
 
+W = m * g
+dW = m * a_f * h_cg / L_ejes
+phi = (w_del * W + dW) / W
+R["carga"] = {"dW_N": dW, "delantero_estatico_N": w_del * W, "delantero_frenando_N": w_del * W + dW, "phi": phi}
+
+Ec = 0.5 * m * v0 ** 2
+Q = gamma * phi * Ec / 2
+k = gamma * phi * m * a_f / (2 * m_disco * c_fe)
+R["temperatura"] = {
+    "Ec_kJ": Ec / 1000,
+    "Q_por_disco_kJ": Q / 1000,
+    "k_C_por_m": k,
+    "dT_por_frenada": Q / (m_disco * c_fe),
+    "dTdt_max": k * v0,
+    "dT_prima_por_kg": -Q / (m_disco ** 2 * c_fe),
+    "dT_disco_20pct": Q / (1.2 * m_disco * c_fe),
+}
+
+tau_goma = t75 / math.log(4)
+tau_acero = tau_goma * (1 - mejora_acerada)
+R["presion"] = {
+    "tau_goma": tau_goma,
+    "tau_acero": tau_acero,
+    "dPdt_max_goma": P_max / tau_goma,
+    "dPdt_max_acero": P_max / tau_acero,
+    "t90_goma": tau_goma * math.log(10),
+    "t90_acero": tau_acero * math.log(10),
+    "ahorro_m_100kmh": v0 * (tau_goma - tau_acero),
+}
+
+
+def flujo(v, a=a_f, L=largo, tr=t_r):
+    return 3600 * v / (L + tr * v + v ** 2 / (2 * a))
+
+
+def derivada_flujo(v, a=a_f, L=largo, tr=t_r):
+    s = L + tr * v + v ** 2 / (2 * a)
+    return 3600 * (L - v ** 2 / (2 * a)) / s ** 2
+
+
+v_opt = math.sqrt(2 * a_f * largo)
+v_opt2 = math.sqrt(2 * a_mejorada * largo)
+R["optimizacion"] = {
+    "v_opt_kmh": v_opt * 3.6,
+    "q_max": flujo(v_opt),
+    "q_prima_antes": derivada_flujo(0.5 * v_opt),
+    "q_prima_despues": derivada_flujo(1.5 * v_opt),
+    "v_opt_mejorada_kmh": v_opt2 * 3.6,
+    "q_max_mejorada": flujo(v_opt2, a_mejorada),
+}
+
+ts = np.linspace(0, v0 / a_f, 300)
 fig, ax = plt.subplots(1, 2, figsize=(7.2, 2.9))
-ax[0].plot(ts, v_b * 3.6, color=C1, label="m·dv/dt = −F (constante)")
-ax[0].plot(ta, v_a * 3.6, color=C2, label="m·dv/dt = −(α + βv²)")
-ax[0].set_xlabel("t (s)"); ax[0].set_ylabel("v(t) (km/h)")
-ax[0].legend(fontsize=8, loc="upper right")
-ax[1].plot(ts, x_b, color=C1); ax[1].plot(ta, x_a, color=C2)
-ax[1].set_xlabel("t (s)"); ax[1].set_ylabel("x(t) (m)")
-ax[1].annotate(f"{x_b[-1]:.1f} m", (ts[-1], x_b[-1]), xytext=(-44, 6), textcoords="offset points", color=INK2, fontsize=8)
-ax[1].annotate(f"{x_a[-1]:.1f} m", (ta[-1], x_a[-1]), xytext=(-48, -16), textcoords="offset points", color=INK2, fontsize=8)
+ax[0].plot(ts, velocidad(ts, v0) * 3.6, color=C1)
+ax[0].set_xlabel("t (s)")
+ax[0].set_ylabel("v(t) = x′(t) (km/h)")
+ax[1].plot(ts, posicion(ts, v0), color=C1)
+ax[1].set_xlabel("t (s)")
+ax[1].set_ylabel("x(t) (m)")
+ax[1].annotate(f"{distancia_frenado(v0):.1f} m".replace(".", ","), (ts[-1], posicion(ts[-1], v0)), xytext=(-44, 6), textcoords="offset points", color=INK2, fontsize=8)
 guardar(fig, "g1_frenado_v_x.png")
 
-# Distancia de detención vs velocidad
-Vs = np.linspace(0, 120, 200); vv = kmh(Vs)
+Vs = np.linspace(0, 120, 200)
+vv = kmh(Vs)
 fig, ax = plt.subplots(figsize=(6.4, 3.0))
-ax.plot(Vs, vv * t_reac + vv**2 / (2 * a_f), color=C1, label="Detención total (reacción 1 s + frenado)")
-ax.plot(Vs, vv**2 / (2 * a_f), color=C2, label="Solo frenado, d = v₀²/(2a)")
+ax.plot(Vs, distancia_detencion(vv), color=C1, label="Detención total (reacción 1 s + frenado)")
+ax.plot(Vs, distancia_frenado(vv), color=C2, label="Solo frenado")
 for r in tabla:
-    ax.plot(r["V"], r["d_tot"], "o", color=C1, ms=5, mec="white", mew=1.2)
-    ax.annotate(f"{r['d_tot']:.0f} m", (r["V"], r["d_tot"]), xytext=(-10, 7), textcoords="offset points", fontsize=8, color=INK2)
-ax.set_xlabel("Velocidad inicial (km/h)"); ax.set_ylabel("Distancia (m)")
+    ax.plot(r["V"], r["d_detencion"], "o", color=C1, ms=5, mec="white", mew=1.2)
+    ax.annotate(f"{r['d_detencion']:.0f} m", (r["V"], r["d_detencion"]), xytext=(-10, 7), textcoords="offset points", fontsize=8, color=INK2)
+ax.set_xlabel("Velocidad inicial (km/h)")
+ax.set_ylabel("Distancia (m)")
 ax.legend(fontsize=8, loc="upper left")
 guardar(fig, "g2_distancia_velocidad.png")
 
-# ---------------- 3. Influencia de la masa ----------------
-masas = [("Vehículo solo", 1103), ("Con conductor", 1103 + 75), ("Carga máxima", 1103 + 357)]
-R["masas"] = []
-for nombre, mm in masas:
-    dv = kmh(100)
-    R["masas"].append(dict(n=nombre, m=mm, a_neum=0.8 * g, d_neum=dv**2 / (2 * 0.8 * g),
-                           a_sist=alpha / mm, d_sist=mm * dv**2 / (2 * alpha),
-                           Ec=0.5 * mm * dv**2))
-
-# ---------------- 4. Transferencia de carga ----------------
-W = m * g
-dW = m * a_f * h / L
-R["W"], R["dW"] = W, dW
-R["N_del_est"], R["N_tra_est"] = w_del * W, (1 - w_del) * W
-R["N_del_din"], R["N_tra_din"] = w_del * W + dW, (1 - w_del) * W - dW
-phi = R["N_del_din"] / W
-R["phi"] = phi
-
-# ---------------- 5. Presión hidráulica ----------------
-tp = np.linspace(0, 0.6, 300)
+tp = np.linspace(0, 1.2, 300)
 fig, ax = plt.subplots(1, 2, figsize=(7.2, 2.9))
-for tau, col, lab in ((tau_goma, C2, "Manguera de goma (τ = 0,12 s)"), (tau_acero, C1, "Línea acerada (τ = 0,08 s)")):
-    ax[0].plot(tp, P_max * (1 - np.exp(-tp / tau)), color=col, label=lab)
+for tau, col, lab in ((tau_goma, C2, f"Manguera de goma (τ = {tau_goma:.2f} s)"), (tau_acero, C1, f"Línea acerada (τ = {tau_acero:.2f} s)")):
+    ax[0].plot(tp, P_max * (1 - np.exp(-tp / tau)), color=col, label=lab.replace(".", ","))
     ax[1].plot(tp, P_max / tau * np.exp(-tp / tau), color=col)
-ax[0].set_xlabel("t (s)"); ax[0].set_ylabel("P(t) (bar)"); ax[0].legend(fontsize=8, loc="lower right")
-ax[1].set_xlabel("t (s)"); ax[1].set_ylabel("dP/dt (bar/s)")
+ax[0].axhline(0.75 * P_max, color=INK2, lw=1, ls="--")
+ax[0].set_xlabel("t (s)")
+ax[0].set_ylabel("P(t) (bar)")
+ax[0].legend(fontsize=8, loc="lower right")
+ax[1].set_xlabel("t (s)")
+ax[1].set_ylabel("P′(t) (bar/s)")
 guardar(fig, "g3_presion.png")
-R["dPdt0"] = {"goma": P_max / tau_goma, "acero": P_max / tau_acero}
-R["t90"] = {"goma": tau_goma * math.log(10), "acero": tau_acero * math.log(10)}
-R["delta_d_linea"] = {V: kmh(V) * (tau_goma - tau_acero) for V in (40, 60, 80, 100)}
-
-# ---------------- 6. Temperatura del disco ----------------
-v0 = kmh(100)
-Ec = 0.5 * m * v0**2
-q_disco = gamma * phi * Ec / 2
-dT = q_disco / (m_disco * c_fe)
-dTdt0 = gamma * phi * m * a_f * v0 / (2 * m_disco * c_fe)
-R.update(Ec100=Ec, q_disco=q_disco, dT=dT, dTdt0=dTdt0)
 
 tt = np.linspace(0, v0 / a_f, 200)
-kT = gamma * phi * m * a_f / (2 * m_disco * c_fe)
 fig, ax = plt.subplots(1, 2, figsize=(7.2, 2.9))
-ax[0].plot(tt, kT * (v0 - a_f * tt), color=C2)
-ax[0].set_xlabel("t (s)"); ax[0].set_ylabel("dT/dt (°C/s)")
-ax[1].plot(tt, 20 + kT * (v0 * tt - 0.5 * a_f * tt**2), color=C2)
-ax[1].set_xlabel("t (s)"); ax[1].set_ylabel("T(t) del disco (°C)")
+ax[0].plot(tt, k * velocidad(tt, v0), color=C2)
+ax[0].plot(0, k * v0, "o", color=ROJO, ms=6, mec="white", mew=1.2)
+ax[0].set_xlabel("t (s)")
+ax[0].set_ylabel("dT/dt (°C/s)")
+ax[1].plot(tt, 20 + k * posicion(tt, v0), color=C2)
+ax[1].set_xlabel("t (s)")
+ax[1].set_ylabel("T(t) del disco (°C)")
 guardar(fig, "g4_temperatura_frenada.png")
 
-# Frenadas repetidas (enfriamiento de Newton entre frenadas)
-T_amb, n_fren, t_ciclo = 20.0, 10, 60.0
-casos = [("Disco macizo (τ = 250 s)", 250, 5.0, C2),
-         ("Disco ventilado (τ = 150 s)", 150, 5.0, C1),
-         ("Ventilado ranurado, +20 % masa (τ = 130 s)", 130, 6.0, C3)]
+mds = np.linspace(3, 9, 200)
 fig, ax = plt.subplots(figsize=(6.4, 3.0))
-R["repetidas"] = []
-for nombre, tau_c, md, col in casos:
-    dT_i = q_disco / (md * c_fe)
-    T, tl, Tl, picos = T_amb, [], [], []
-    t_fr = v0 / a_f
-    for i in range(n_fren):
-        t0 = i * t_ciclo
-        for s in np.linspace(0, t_fr, 20):
-            tl.append(t0 + s); Tl.append(T + dT_i * (v0 * s - 0.5 * a_f * s**2) / (v0 * t_fr / 2))
-        T = T + dT_i; picos.append(T)
-        for s in np.linspace(0, t_ciclo - t_fr, 40)[1:]:
-            tl.append(t0 + t_fr + s); Tl.append(T_amb + (T - T_amb) * math.exp(-s / tau_c))
-        T = T_amb + (T - T_amb) * math.exp(-(t_ciclo - t_fr) / tau_c)
-    ax.plot(tl, Tl, color=col, label=nombre, linewidth=1.6)
-    R["repetidas"].append(dict(n=nombre, dT=dT_i, pico=max(picos)))
-ax.axhline(350, color=INK2, lw=1, ls="--")
-ax.text(600, 358, "Zona de riesgo de fading (≈ 350 °C)", fontsize=8, color=INK2, ha="right")
-ax.set_xlabel("t (s)"); ax.set_ylabel("Temperatura del disco (°C)")
-ax.legend(fontsize=8, loc="upper left")
-ax.set_ylim(0, 540)
-guardar(fig, "g5_frenadas_repetidas.png")
+ax.plot(mds, Q / (mds * c_fe), color=C2)
+for md, col in ((m_disco, ROJO), (1.2 * m_disco, C3)):
+    y = Q / (md * c_fe)
+    ax.plot(md, y, "o", color=col, ms=6, mec="white", mew=1.2)
+    ax.annotate(f"{md:.0f} kg: {y:.0f} °C", (md, y), xytext=(8, 6), textcoords="offset points", fontsize=8, color=INK2)
+ax.set_xlabel("Masa de cada disco delantero (kg)")
+ax.set_ylabel("Aumento de temperatura por frenada (°C)")
+guardar(fig, "g5_temperatura_masa_disco.png")
+
+Vq = np.linspace(1, 120, 400)
+fig, ax = plt.subplots(1, 2, figsize=(7.2, 2.9))
+ax[0].plot(Vq, flujo(kmh(Vq)), color=C1, label="a = 6 m/s²")
+ax[0].plot(Vq, flujo(kmh(Vq), a_mejorada), color=C3, label="a = 8 m/s²")
+ax[0].plot(v_opt * 3.6, flujo(v_opt), "o", color=ROJO, ms=6, mec="white", mew=1.2)
+ax[0].axvline(v_opt * 3.6, color=ROJO, lw=1, ls="--")
+ax[0].set_xlabel("v (km/h)")
+ax[0].set_ylabel("q(v) (autos/h)")
+ax[0].legend(fontsize=8, loc="lower right")
+ax[1].plot(Vq, derivada_flujo(kmh(Vq)), color=C1)
+ax[1].axhline(0, color=INK2, lw=1, ls="--")
+ax[1].axvline(v_opt * 3.6, color=ROJO, lw=1, ls="--")
+ax[1].plot(v_opt * 3.6, 0, "o", color=ROJO, ms=6, mec="white", mew=1.2)
+ax[1].set_xlabel("v (km/h)")
+ax[1].set_ylabel("q′(v)")
+guardar(fig, "g6_optimizacion.png")
 
 if __name__ == "__main__":
-    import json
-    print(json.dumps(R, indent=1, ensure_ascii=False, default=float))
+    print(json.dumps(R, indent=1, ensure_ascii=False))
